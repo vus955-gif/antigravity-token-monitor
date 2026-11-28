@@ -6,6 +6,12 @@ A local, read-only plugin for **Google Antigravity** that adds live session cont
 
 Supports **English and Polish (`EN | PL`)** out of the box (auto-detected from your locale, switchable in one click).
 
+## Screenshots
+
+| Live Session Context Monitor (Side Pane) | Usage KPIs, Daily Heatmap & Models |
+| :---: | :---: |
+| ![Live Session Context Monitor](./assets/screenshots/session-view.jpg) | ![Usage KPIs and Daily Heatmap](./assets/screenshots/usage-view.jpg) |
+
 ---
 
 ## Features

@@ -331,17 +331,17 @@
       return;
     }
 
-    const W = Math.max(260, Math.round(wrap.clientWidth || 340));
-    const H = 120;
-    const padL = 34;
-    const padR = 10;
-    const padT = 12;
+    const W = Math.max(260, Math.round(wrap.clientWidth || wrap.getBoundingClientRect?.().width || 340));
+    const H = 128;
+    const padL = 38;
+    const padR = 12;
+    const padT = 14;
     const padB = 18;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
     const peakVal = Math.max(...trajectory.map((pt) => pt.context), 1);
-    const maxCtx = Math.max(compactionThreshold * 1.12, peakVal * 1.12, 80_000);
+    const maxCtx = Math.max(compactionThreshold * 1.25, peakVal * 1.15, 80_000);
 
     const xOf = (i) =>
       trajectory.length === 1
@@ -357,6 +357,7 @@
         : '';
 
     const compY = yOf(compactionThreshold);
+    const showTopLabel = compY - padT >= 15;
     const last = trajectory[trajectory.length - 1];
     const lastX = xOf(trajectory.length - 1);
     const lastY = yOf(last.context);
@@ -380,7 +381,7 @@
       .join('');
 
     wrap.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" aria-label="${escHtml(t('trajectoryTitle'))}">
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-label="${escHtml(t('trajectoryTitle'))}">
         <defs>
           <linearGradient id="tmCtxGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="var(--ok)" stop-opacity="0.28" />
@@ -389,9 +390,9 @@
         </defs>
         <line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="var(--tm-border)" stroke-width="1" />
         <line x1="${padL}" y1="${compY.toFixed(1)}" x2="${W - padR}" y2="${compY.toFixed(1)}" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3,3" opacity="0.6" />
-        <text x="${padL - 5}" y="${(padT + 4).toFixed(1)}" text-anchor="end" fill="var(--tm-fg-faint)" font-size="9" font-family="var(--tm-mono)">${fmtTokens(maxCtx)}</text>
-        <text x="${padL - 5}" y="${(compY + 3).toFixed(1)}" text-anchor="end" fill="var(--warn)" font-size="9" font-family="var(--tm-mono)">${fmtTokens(compactionThreshold)}</text>
-        <text x="${padL - 5}" y="${(padT + plotH + 3).toFixed(1)}" text-anchor="end" fill="var(--tm-fg-faint)" font-size="9" font-family="var(--tm-mono)">0</text>
+        ${showTopLabel ? `<text x="${padL - 6}" y="${(padT + 3).toFixed(1)}" text-anchor="end" fill="var(--tm-fg-faint)" font-size="9.5" font-family="var(--tm-mono)">${fmtTokens(maxCtx)}</text>` : ''}
+        <text x="${padL - 6}" y="${(compY + 3).toFixed(1)}" text-anchor="end" fill="var(--warn)" font-size="9.5" font-family="var(--tm-mono)">${fmtTokens(compactionThreshold)}</text>
+        <text x="${padL - 6}" y="${(padT + plotH + 3).toFixed(1)}" text-anchor="end" fill="var(--tm-fg-faint)" font-size="9.5" font-family="var(--tm-mono)">0</text>
         ${areaPath ? `<path d="${areaPath}" fill="url(#tmCtxGrad)" />` : ''}
         <path d="${linePath}" fill="none" stroke="var(--ok)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
         ${checkpointsSvg}
@@ -852,11 +853,27 @@
     }
   });
 
-  window.addEventListener?.('resize', () => {
+  function rerenderTrajectoryIfVisible() {
     if (state.tab === 'session' && state.lastSession?.found) {
       renderTrajectory(state.lastSession.trajectory, state.lastSession.compactionThreshold || 500_000);
     }
-  });
+  }
+
+  window.addEventListener?.('resize', rerenderTrajectoryIfVisible);
+  if (typeof ResizeObserver === 'function') {
+    const trajEl = $('trajectory-wrap');
+    if (trajEl) {
+      let lastW = 0;
+      const ro = new ResizeObserver((entries) => {
+        const w = Math.round(entries[0]?.contentRect?.width || 0);
+        if (w > 0 && w !== lastW) {
+          lastW = w;
+          rerenderTrajectoryIfVisible();
+        }
+      });
+      ro.observe(trajEl);
+    }
+  }
 
   syncScheme();
   applyStaticI18n();
