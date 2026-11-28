@@ -1,0 +1,21 @@
+{
+  "name": "token-monitor",
+  "displayName": "Token Monitor",
+  "version": "1.0.0",
+  "description": "Live session context window monitor in the Side Pane and full-page daily token usage heatmap & analytics dashboard in the Left Sidebar.",
+  "author": {
+    "name": "vus955-gif",
+    "url": "https://github.com/vus955-gif"
+  },
+  "homepage": "https://github.com/vus955-gif/antigravity-token-monitor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vus955-gif/antigravity-token-monitor"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open Token Monitor for the current session",
+    "Show my token usage summary for the last 7 days",
+    "Check how full the context window is in this conversation"
+  ]
+}

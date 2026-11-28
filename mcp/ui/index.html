@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token Monitor</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <rect x="2.5" y="13" width="4" height="8" rx="1.2" fill="#10b981" opacity="0.45"/>
+            <rect x="8.5" y="9" width="4" height="12" rx="1.2" fill="#10b981" opacity="0.72"/>
+            <rect x="14.5" y="4" width="4" height="17" rx="1.2" fill="#10b981"/>
+            <circle cx="20.5" cy="5.5" r="2" fill="#34d399"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">Token Monitor</h1>
+          <div id="subtitle" class="subtitle" data-i18n="loadingTelemetry">Loading local telemetry…</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Metric">
+          <button class="seg-btn" data-pref="metric" data-val="total" data-i18n="allWithCache">All (with cache)</button>
+          <button class="seg-btn" data-pref="metric" data-val="fresh" data-i18n="freshOnly">Fresh (in+out)</button>
+        </div>
+        <div class="seg" role="group" aria-label="Scope">
+          <button class="seg-btn" data-pref="scope" data-val="all" data-i18n="withSubs">With subagents</button>
+          <button class="seg-btn" data-pref="scope" data-val="main" data-i18n="mainOnly">Main only</button>
+        </div>
+        <div class="seg" role="group" aria-label="Range">
+          <button class="seg-btn" data-pref="days" data-val="90">90d</button>
+          <button class="seg-btn" data-pref="days" data-val="180">180d</button>
+          <button class="seg-btn" data-pref="days" data-val="365">365d</button>
+        </div>
+        <div class="seg" role="group" aria-label="Language">
+          <button class="seg-btn lang-btn" data-lang="en">EN</button>
+          <button class="seg-btn lang-btn" data-lang="pl">PL</button>
+        </div>
+        <button id="refresh-btn" class="refresh-btn" type="button" data-i18n="refreshBtn">↻ Refresh</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="KPI summary">
+      <article class="card kpi">
+        <div class="kpi-label" data-i18n="kpi7d">Last 7 days</div>
+        <div id="kpi-7d-val" class="kpi-value">—</div>
+        <div id="kpi-7d-delta" class="kpi-sub">—</div>
+        <div id="kpi-7d-split" class="kpi-meta">—</div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-label" data-i18n="kpiLife">Lifetime usage</div>
+        <div id="kpi-life-val" class="kpi-value">—</div>
+        <div id="kpi-life-sub" class="kpi-sub">—</div>
+        <div id="kpi-life-split" class="kpi-meta">—</div>
+      </article>
+
+      <article id="kpi-peak-card" class="card kpi clickable">
+        <div class="kpi-label" data-i18n="kpiPeak">Peak day</div>
+        <div id="kpi-peak-val" class="kpi-value">—</div>
+        <div id="kpi-peak-date" class="kpi-sub">—</div>
+        <div id="kpi-peak-split" class="kpi-meta">—</div>
+      </article>
+
+      <article class="card kpi">
+        <div class="kpi-label" data-i18n="kpiAvg">Daily average</div>
+        <div id="kpi-avg-val" class="kpi-value">—</div>
+        <div id="kpi-avg-sub" class="kpi-sub">—</div>
+        <div id="kpi-avg-cal" class="kpi-meta">—</div>
+      </article>
+
+      <article id="kpi-today-card" class="card kpi clickable">
+        <div class="kpi-label" data-i18n="kpiToday">Today</div>
+        <div id="kpi-today-val" class="kpi-value">—</div>
+        <div id="kpi-today-sub" class="kpi-sub">—</div>
+        <div id="kpi-today-split" class="kpi-meta">—</div>
+      </article>
+    </section>
+
+    <section class="card heatmap-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="heatmapTitle">Daily token usage heatmap</h2>
+          <div id="heatmap-range-label" class="section-sub" data-i18n="heatmapHint">Click any day to inspect sessions and models</div>
+        </div>
+        <div class="legend" aria-label="Intensity legend">
+          <span data-i18n="less">Less</span>
+          <i class="sw lv-0"></i>
+          <i class="sw lv-1"></i>
+          <i class="sw lv-2"></i>
+          <i class="sw lv-3"></i>
+          <i class="sw lv-4"></i>
+          <span data-i18n="more">More</span>
+        </div>
+      </div>
+
+      <div id="heatmap-scroll" class="heatmap-scroll">
+        <div class="heatmap-layout">
+          <div id="dow-col" class="dow-col" aria-hidden="true">
+            <span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span>
+          </div>
+          <div class="heatmap-main">
+            <div id="month-row" class="month-row"></div>
+            <div id="heatmap-grid" class="heatmap-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="card drilldown-card">
+        <div class="section-head">
+          <div>
+            <h2 id="day-title" class="section-title" data-i18n="dayDetails">Day details</h2>
+            <div id="day-subtitle" class="section-sub" data-i18n="selectDayHint">Select a day from the heatmap</div>
+          </div>
+          <div id="day-total-badge" class="pill-strong">—</div>
+        </div>
+
+        <div id="day-models" class="day-models"></div>
+
+        <div class="table-wrap">
+          <table class="sessions-table">
+            <thead>
+              <tr>
+                <th data-i18n="colSession">Session</th>
+                <th data-i18n="colModel">Model</th>
+                <th class="num" data-i18n="colPeakCtx">Peak context</th>
+                <th class="num" data-i18n="colTokens">Tokens</th>
+                <th class="num" data-i18n="colSteps">Steps</th>
+              </tr>
+            </thead>
+            <tbody id="day-sessions-body">
+              <tr><td colspan="5" class="empty-cell" data-i18n="noDaySelected">No day selected</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card models-card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="modelsTitle">Model breakdown</h2>
+            <div class="section-sub" data-i18n="modelsSub">Lifetime share across all recorded sessions</div>
+          </div>
+        </div>
+        <div id="models-list" class="models-list"></div>
+      </article>
+    </section>
+  </div>
+
+  <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

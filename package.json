@@ -1,0 +1,23 @@
+{
+  "name": "antigravity-token-monitor",
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Antigravity plugin for live session context window monitoring (Side Pane) and daily token usage heatmap & analytics (Left Sidebar).",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vus955-gif/antigravity-token-monitor"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build-ui.mjs",
+    "build:ui": "node scripts/build-ui.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

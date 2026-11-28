@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "token-monitor": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/dist/mcp-server.cjs"],
+      "env": {
+        "PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}
